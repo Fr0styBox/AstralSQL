@@ -48,6 +48,29 @@ describe("Playground examples", () => {
       ["Voyager backpack", 24],
     ]);
     expect(run("Running sales").at(-1)).toEqual(["2026-09-05", 1461, 7791]);
+    expect(run("Never ordered")).toEqual([
+      ["Stellar monitor"],
+      ["Nebula headphones"],
+      ["Solstice speakers"],
+      ["Horizon light bar"],
+      ["Nova laptop stand"],
+      ["Celestial lamp"],
+    ]);
+  });
+
+  it("lists a product with no order lines at all on a disposable fixture", () => {
+    const scratch = new SQL.Database();
+    seedDemoDatabase(scratch);
+    scratch.run(
+      "INSERT INTO products (id, name, category, price, stock) VALUES (13, 'Ghost cable', 'Accessories', 19, 5)",
+    );
+    const sql = playgroundExamples.find(
+      (item) => item.name === "Never ordered",
+    )!.sql;
+    const rows = executeSql(scratch, sql).rows.map((row) => row[0]);
+    scratch.close();
+    expect(rows).toContain("Ghost cable");
+    expect(rows).toHaveLength(7);
   });
 });
 
